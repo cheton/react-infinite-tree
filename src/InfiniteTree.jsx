@@ -15,6 +15,9 @@ export default class extends Component {
         // Whether to open all nodes when tree is loaded.
         autoOpen: PropTypes.bool,
 
+        // Disables virtualization.
+        disableVirtualization: PropTypes.bool,
+
         // Whether or not a node is selectable in the tree.
         selectable: PropTypes.bool,
 
@@ -91,6 +94,7 @@ export default class extends Component {
 
     static defaultProps = {
         autoOpen: false,
+        disableVirtualization: false,
         selectable: true,
         tabIndex: 0,
         data: [],
@@ -234,6 +238,7 @@ export default class extends Component {
     render() {
         const {
             autoOpen,
+            disableVirtualization,
             selectable,
             tabIndex,
             data,
@@ -289,6 +294,41 @@ export default class extends Component {
                 }}
                 tabIndex={tabIndex}
             >
+                {(disableVirtualization) ? (
+                    <div
+                        style={{
+                            width: width,
+                            height: height,
+                            overflow: 'auto'
+                        }}
+                    >
+                        {this.tree.nodes.map((node, index) => {
+                            let row = null;
+
+                            if (typeof render === 'function') {
+                                if (node && node.state.filtered !== false) {
+                                    row = render({
+                                        node: node,
+                                        tree: this.tree
+                                    });
+                                }
+                            }
+
+                            return (
+                                <div
+                                    key={index}
+                                    style={{
+                                        height: (node && node.state.filtered === false)
+                                            ? 0
+                                            : ((typeof rowHeight === 'number') ? rowHeight : 'auto')
+                                    }}
+                                >
+                                    {row}
+                                </div>
+                            );
+                        })}
+                    </div>
+                ) : (
                 <VirtualList
                     ref={this.virtualListRef}
                     width={width}
@@ -330,6 +370,7 @@ export default class extends Component {
                     }}
                     {...virtualListProps}
                 />
+                )}
             </div>
         );
     }
